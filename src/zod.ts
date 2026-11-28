@@ -143,7 +143,11 @@ let cachedTranspilation: {source: string; code: string} | undefined
 
 function getOrTranspileSchema(source: string): string {
   if (cachedTranspilation?.source === source) return cachedTranspilation.code
-  const code = transpileSchema(ensureReturnInSchema(source))
+
+  // Add 'return' to the last standalone z.* expression (if any)
+  const codeWithReturn = ensureReturnInSchema(source)
+
+  const code = transpileSchema(codeWithReturn)
   cachedTranspilation = {source, code}
   return code
 }
