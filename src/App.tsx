@@ -89,12 +89,20 @@ const isDefaultSchema = (schema: string, isZodMini: boolean) =>
   schema === (isZodMini ? DEFAULT_APP_DATA.zodMiniSchema : DEFAULT_APP_DATA.schema)
 
 const App = () => {
-  const [isLoading, setIsLoading] = useState<boolean>(true)
-  const [hasTypeDefinitions, setHasTypeDefinitions] = useState(false)
+  const [loadedVersion, setLoadedVersion] = useState<{
+    version: string
+    isZodMini: boolean
+    hasTypeDefinitions: boolean
+  }>()
   const [schema, setSchema] = useState<string>(() => initialAppData.schema)
   const [values, setValues] = useState<Array<string>>(() => initialAppData.values)
   const [version, setVersion] = useState(initialAppData.version)
   const [isZodMini, setIsZodMini] = useState(initialAppData.isZodMini)
+  const activeVersion =
+    loadedVersion?.version === version && loadedVersion.isZodMini === isZodMini
+      ? loadedVersion
+      : undefined
+  const isLoading = !activeVersion
 
   const appData = useMemo(
     () => ({
@@ -165,7 +173,10 @@ const App = () => {
     getInitialValueInEffect: false,
   })
 
-  const schemaValidation = isLoading ? undefined : zod.validateSchema(schema)
+  const schemaValidation = useMemo(
+    () => (activeVersion ? zod.validateSchema(schema) : undefined),
+    [activeVersion, schema],
+  )
   const evaluatedSchema = schemaValidation?.success ? schemaValidation.data : undefined
   const schemaError =
     schemaValidation && !schemaValidation.success ? schemaValidation.error : undefined
@@ -176,13 +187,11 @@ const App = () => {
     let cancelled = false
     const isLoadActive = () => !cancelled
 
-    setIsLoading(true)
-    setHasTypeDefinitions(false)
+    setLoadedVersion(undefined)
     loadZodVersion({version, isZodMini, monaco, isLoadActive}).then((hasTypeDefinitions) => {
       // Cancelled loads still resolve; ignore them so they cannot overwrite a newer load's state.
       if (isLoadActive()) {
-        setHasTypeDefinitions(hasTypeDefinitions)
-        setIsLoading(false)
+        setLoadedVersion({version, isZodMini, hasTypeDefinitions})
       }
     })
 
@@ -250,8 +259,6 @@ const App = () => {
                   onChange={(ver) => {
                     if (ver.version === version && ver.isZodMini === isZodMini) return
 
-                    setIsLoading(true)
-
                     if (isDefaultSchema(schema, isZodMini)) {
                       setSchema(
                         ver.isZodMini ? DEFAULT_APP_DATA.zodMiniSchema : DEFAULT_APP_DATA.schema,
@@ -310,7 +317,7 @@ const App = () => {
                 schema={schema}
                 isZodMini={isZodMini}
                 isLoading={isLoading}
-                hasTypeDefinitions={hasTypeDefinitions}
+                hasTypeDefinitions={activeVersion?.hasTypeDefinitions ?? false}
               />
             </ResizablePanelGroup>
           </ResizablePanel>
