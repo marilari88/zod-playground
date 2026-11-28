@@ -1,0 +1,89 @@
+run,candidate,target_key_interval_ms,fixture,editor,cpu_slowdown,bursts,keys,unreported_keydowns,keydown_p50_ms,keydown_p95_ms,round1_keydown_p95_ms,round2_keydown_p95_ms,result_commit_median_ms,result_commit_p95_ms,schema_evaluations_per_burst,value_evaluations_per_burst
+samples,Baseline,0,small,value,1,6,48,0,24,32,32,32,9.5,10,8,8
+samples,Baseline,0,small,value,4,6,48,0,64,72,72,80,48.9,57.1,8,8
+samples,Baseline,0,small,schema,1,6,48,5,24,32,32,32,9.1,9.4,8,8
+samples,Baseline,0,small,schema,4,6,48,0,56,64,64,64,48.1,50.5,8,8
+samples,Baseline,0,large,value,1,6,48,0,40,64,40,64,37.2,58,8,80
+samples,Baseline,0,large,value,4,6,48,0,184,224,216,224,157.5,177.5,8,80
+samples,Baseline,0,large,schema,1,6,48,0,40,56,56,56,35.9,40.9,8,80
+samples,Baseline,0,large,schema,4,6,48,0,192,240,248,240,175.9,183.4,8,80
+samples,Transpilation cache,0,small,value,1,6,48,0,24,48,48,40,10.2,13.6,8,8
+samples,Transpilation cache,0,small,value,4,6,48,0,64,72,72,72,50.8,55.2,8,8
+samples,Transpilation cache,0,small,schema,1,6,48,3,24,32,32,32,9.8,11,8,8
+samples,Transpilation cache,0,small,schema,4,6,48,0,56,64,64,64,47.2,49.6,8,8
+samples,Transpilation cache,0,large,value,1,6,48,0,32,72,64,72,31.4,54.3,8,80
+samples,Transpilation cache,0,large,value,4,6,48,0,160,184,184,184,146.9,164.9,8,80
+samples,Transpilation cache,0,large,schema,1,6,48,0,40,56,56,56,35.7,43.1,8,80
+samples,Transpilation cache,0,large,schema,4,6,48,0,176,224,224,224,158.9,183.9,8,80
+samples,Schema reuse,0,small,value,1,6,48,0,24,32,32,32,9.0,14,0,8
+samples,Schema reuse,0,small,value,4,6,48,0,64,72,72,72,50.2,55.7,0,8
+samples,Schema reuse,0,small,schema,1,6,48,2,24,40,40,32,9.7,11.5,8,8
+samples,Schema reuse,0,small,schema,4,6,48,0,56,64,64,64,48.0,50.4,8,8
+samples,Schema reuse,0,large,value,1,6,48,0,24,40,40,32,16.7,17.9,0,80
+samples,Schema reuse,0,large,value,4,6,48,0,120,144,144,144,97.8,110.7,0,80
+samples,Schema reuse,0,large,schema,1,6,48,0,40,56,56,48,35.1,41.2,8,80
+samples,Schema reuse,0,large,schema,4,6,48,0,184,224,240,216,172.9,208,8,80
+samples,Schema and row reuse,0,small,value,1,6,48,0,16,32,32,32,9.0,9.4,0,8
+samples,Schema and row reuse,0,small,value,4,6,48,0,64,72,72,80,47.7,57.1,0,8
+samples,Schema and row reuse,0,small,schema,1,6,48,8,16,32,32,40,9.3,10.4,8,8
+samples,Schema and row reuse,0,small,schema,4,6,48,0,56,64,64,64,48.5,56.4,8,8
+samples,Schema and row reuse,0,large,value,1,6,48,0,24,32,32,32,10.5,18.5,0,8
+samples,Schema and row reuse,0,large,value,4,6,48,0,88,96,96,96,65.4,69.6,0,8
+samples,Schema and row reuse,0,large,schema,1,6,48,0,40,48,56,48,36.4,41.3,8,80
+samples,Schema and row reuse,0,large,schema,4,6,48,0,176,240,224,240,151.2,187.4,8,80
+samples,Reuse + useDeferredValue,0,small,value,1,6,48,0,16,32,32,32,17.4,21,0,2.17
+samples,Reuse + useDeferredValue,0,small,value,4,6,48,0,56,64,64,56,64.0,81.3,0,1
+samples,Reuse + useDeferredValue,0,small,schema,1,6,48,7,24,40,40,40,29.7,53,2,1
+samples,Reuse + useDeferredValue,0,small,schema,4,6,48,0,48,56,56,56,103.5,123.5,1,1
+samples,Reuse + useDeferredValue,0,large,value,1,6,48,0,24,32,32,32,19.1,23.2,0,2.83
+samples,Reuse + useDeferredValue,0,large,value,4,6,48,0,80,96,96,96,93.3,104.6,0,1
+samples,Reuse + useDeferredValue,0,large,schema,1,6,48,0,24,32,32,32,63.2,70.6,1.17,10
+samples,Reuse + useDeferredValue,0,large,schema,4,6,48,0,96,112,112,112,291.4,372,1,10
+samples,Reuse + startTransition,0,small,value,1,6,48,4,24,32,32,32,24.1,29,0,1.17
+samples,Reuse + startTransition,0,small,value,4,6,48,0,56,64,64,64,96.5,104.7,0,1
+samples,Reuse + startTransition,0,small,schema,1,6,48,12,16,40,40,32,27.4,32.5,2,1
+samples,Reuse + startTransition,0,small,schema,4,6,48,0,48,64,48,64,104.1,115,1,1
+samples,Reuse + startTransition,0,large,value,1,6,48,0,24,32,32,32,29.8,47.2,0,1
+samples,Reuse + startTransition,0,large,value,4,6,48,0,64,88,80,88,124.3,148.4,0,1
+samples,Reuse + startTransition,0,large,schema,1,6,48,0,16,32,32,32,62.5,70.3,1.17,10
+samples,Reuse + startTransition,0,large,schema,4,6,48,0,80,104,104,104,269.3,336,1,10
+confirmation,Baseline,0,small,value,1,4,32,0,24,48,48,48,9.5,11.5,8,8
+confirmation,Baseline,0,small,value,4,4,32,0,64,72,72,80,50.7,58.2,8,8
+confirmation,Baseline,0,small,schema,1,4,32,0,24,32,32,48,9.9,10.5,8,8
+confirmation,Baseline,0,small,schema,4,4,32,0,56,64,72,64,48.0,50.6,8,8
+confirmation,Baseline,0,large,value,1,4,32,0,40,72,80,72,40.0,71.1,8,80
+confirmation,Baseline,0,large,value,4,4,32,0,176,216,200,224,154.7,163.9,8,80
+confirmation,Baseline,0,large,schema,1,4,32,0,40,56,64,56,35.4,41.3,8,80
+confirmation,Baseline,0,large,schema,4,4,32,0,176,256,200,256,150.0,179,8,80
+confirmation,Review copy,0,small,value,1,4,32,0,24,48,48,48,9.1,10.3,0,8
+confirmation,Review copy,0,small,value,4,4,32,0,64,72,72,72,47.9,50.2,0,8
+confirmation,Review copy,0,small,schema,1,4,32,0,24,48,48,48,9.3,9.7,8,8
+confirmation,Review copy,0,small,schema,4,4,32,0,56,64,64,72,49.5,54.8,8,8
+confirmation,Review copy,0,large,value,1,4,32,0,24,40,40,40,11.1,12.8,0,8
+confirmation,Review copy,0,large,value,4,4,32,0,88,104,112,104,66.7,71.6,0,8
+confirmation,Review copy,0,large,schema,1,4,32,0,40,56,64,56,37.3,43.4,8,80
+confirmation,Review copy,0,large,schema,4,4,32,0,200,240,232,240,186.6,197.6,8,80
+paced,Baseline,100,small,value,1,4,32,0,40,48,48,48,36.9,38.3,8,8
+paced,Baseline,100,small,value,4,4,32,0,56,64,64,64,46.0,47.4,8,8
+paced,Baseline,100,small,schema,1,4,32,0,40,48,48,48,33.6,36.7,8,8
+paced,Baseline,100,small,schema,4,4,32,0,56,64,64,64,42.1,47.2,8,8
+paced,Baseline,100,large,value,1,4,32,0,48,72,72,80,52.7,64.7,8,80
+paced,Baseline,100,large,value,4,4,32,0,184,232,240,192,155.6,207.1,8,80
+paced,Baseline,100,large,schema,1,4,32,0,48,64,72,64,50.0,55.3,8,80
+paced,Baseline,100,large,schema,4,4,32,0,184,224,208,224,167.0,180.6,8,80
+paced,Review copy,100,small,value,1,4,32,0,40,48,48,48,37.4,41,0,8
+paced,Review copy,100,small,value,4,4,32,0,56,72,64,72,44.4,55.3,0,8
+paced,Review copy,100,small,schema,1,4,32,0,40,48,48,48,29.0,38.4,8,8
+paced,Review copy,100,small,schema,4,4,32,0,48,64,64,64,42.7,47.8,8,8
+paced,Review copy,100,large,value,1,4,32,0,40,48,48,56,30.1,38.7,0,8
+paced,Review copy,100,large,value,4,4,32,0,64,72,72,72,43.2,46.8,0,8
+paced,Review copy,100,large,schema,1,4,32,0,48,64,64,64,41.1,53.7,8,80
+paced,Review copy,100,large,schema,4,4,32,0,200,240,240,240,183.8,194.9,8,80
+paced,Reuse + useDeferredValue,100,small,value,1,4,32,0,32,48,48,48,36.8,45,0,8
+paced,Reuse + useDeferredValue,100,small,value,4,4,32,0,48,56,56,56,63.3,67.9,0,8
+paced,Reuse + useDeferredValue,100,small,schema,1,4,32,0,24,40,40,48,43.2,56.1,8,8
+paced,Reuse + useDeferredValue,100,small,schema,4,4,32,0,40,56,56,48,88.5,89.5,8,8
+paced,Reuse + useDeferredValue,100,large,value,1,4,32,0,32,48,48,48,29.2,31.4,0,8
+paced,Reuse + useDeferredValue,100,large,value,4,4,32,0,64,80,80,64,78.5,82,0,8
+paced,Reuse + useDeferredValue,100,large,schema,1,4,32,0,16,24,24,24,54.9,63.8,8,80
+paced,Reuse + useDeferredValue,100,large,schema,4,4,32,0,88,128,128,136,314.9,345.6,5.25,10
