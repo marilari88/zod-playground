@@ -2,7 +2,14 @@ import {ActionIcon, Box, Button, Flex, Tooltip, useComputedColorScheme} from '@m
 import {useMediaQuery} from '@mantine/hooks'
 import {notifications} from '@mantine/notifications'
 import Editor, {type Monaco, useMonaco} from '@monaco-editor/react'
-import {useCallback, useEffect, useMemo, useState} from 'react'
+import {
+  type SetStateAction,
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import {flushSync} from 'react-dom'
 import {FiAlertCircle, FiLink} from 'react-icons/fi'
 import {LuEraser, LuRefreshCw} from 'react-icons/lu'
@@ -94,8 +101,18 @@ const App = () => {
     isZodMini: boolean
     hasTypeDefinitions: boolean
   }>()
-  const [schema, setSchema] = useState<string>(() => initialAppData.schema)
-  const [values, setValues] = useState<Array<string>>(() => initialAppData.values)
+  const [schema, setEditorSchema] = useState<string>(() => initialAppData.schema)
+  const [values, setEditorValues] = useState<Array<string>>(() => initialAppData.values)
+  const [validationSource, setValidationSource] = useState(initialAppData.schema)
+  const [validationValues, setValidationValues] = useState(initialAppData.values)
+  const setSchema = (next: string) => {
+    setEditorSchema(next)
+    startTransition(() => setValidationSource(next))
+  }
+  const setValues = useCallback((next: SetStateAction<string[]>) => {
+    setEditorValues(next)
+    startTransition(() => setValidationValues(next))
+  }, [])
   const [version, setVersion] = useState(initialAppData.version)
   const [isZodMini, setIsZodMini] = useState(initialAppData.isZodMini)
   const activeVersion =
@@ -124,17 +141,23 @@ const App = () => {
     persistAppData(data)
   }
 
-  const addValue = useCallback(() => setValues((current) => [...current, '']), [])
-  const removeValue = useCallback((index: number) => {
-    setValues((current) => current.filter((_, i) => i !== index))
-  }, [])
-  const updateValue = useCallback((index: number, value: string) => {
-    setValues((current) => {
-      const next = [...current]
-      next[index] = value
-      return next
-    })
-  }, [])
+  const addValue = useCallback(() => setValues((current) => [...current, '']), [setValues])
+  const removeValue = useCallback(
+    (index: number) => {
+      setValues((current) => current.filter((_, i) => i !== index))
+    },
+    [setValues],
+  )
+  const updateValue = useCallback(
+    (index: number, value: string) => {
+      setValues((current) => {
+        const next = [...current]
+        next[index] = value
+        return next
+      })
+    },
+    [setValues],
+  )
 
   const isAppDataDefault =
     schema === DEFAULT_APP_DATA.schema &&
@@ -186,8 +209,8 @@ const App = () => {
   })
 
   const schemaValidation = useMemo(
-    () => (activeVersion ? zod.validateSchema(schema) : undefined),
-    [activeVersion, schema],
+    () => (activeVersion ? zod.validateSchema(validationSource) : undefined),
+    [activeVersion, validationSource],
   )
   const schemaError =
     schemaValidation && !schemaValidation.success ? schemaValidation.error : undefined
@@ -342,6 +365,7 @@ const App = () => {
                     key={`val${index}`}
                     schemaValidation={schemaValidation}
                     value={value}
+                    validationValue={validationValues[index] ?? value}
                     index={index}
                     onAdd={addValue}
                     onRemove={values.length > 1 ? removeValue : undefined}

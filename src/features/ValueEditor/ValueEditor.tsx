@@ -25,6 +25,7 @@ import classes from './ValueEditor.module.css'
 interface Props {
   schemaValidation?: zod.SchemaValidation
   value: string
+  validationValue: string
   index: number
   onAdd: () => void
   onRemove?: (index: number) => void
@@ -57,6 +58,7 @@ const editorOptions: editor.IStandaloneEditorConstructionOptions = {
 export const Validation = memo(function Validation({
   schemaValidation,
   value,
+  validationValue,
   index,
   onChange,
   onAdd,
@@ -73,8 +75,8 @@ export const Validation = memo(function Validation({
     if (!schemaValidation.success || !schemaValidation.data) {
       return {success: false as const, error: 'Invalid schema'}
     }
-    return zod.validateValue(schemaValidation.data, value)
-  }, [schemaValidation, value])
+    return zod.validateValue(schemaValidation.data, validationValue)
+  }, [schemaValidation, validationValue])
 
   const parsedData =
     validation?.success &&
