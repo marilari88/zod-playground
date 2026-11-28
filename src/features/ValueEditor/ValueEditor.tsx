@@ -14,7 +14,7 @@ import {
 import {useDisclosure, useMediaQuery} from '@mantine/hooks'
 import Editor from '@monaco-editor/react'
 import type {editor} from 'monaco-editor'
-import {useState} from 'react'
+import {memo, useMemo, useState} from 'react'
 import {flushSync} from 'react-dom'
 import {FiAlertCircle, FiCheckCircle, FiEye, FiEyeOff, FiMinus, FiPlus} from 'react-icons/fi'
 import {LuEraser} from 'react-icons/lu'
@@ -23,14 +23,12 @@ import {CopyButton} from '../CopyButton'
 import classes from './ValueEditor.module.css'
 
 interface Props {
-  schema?: zod.ZodSchema
-  isLoading: boolean
+  schemaValidation?: zod.SchemaValidation
   value: string
   index: number
   onAdd: () => void
-  onRemove?: () => void
-  onChange?: (value: string) => void
-  onClear: (clearedIndex: number) => void
+  onRemove?: (index: number) => void
+  onChange: (index: number, value: string) => void
 }
 
 const editorOptions: editor.IStandaloneEditorConstructionOptions = {
@@ -56,27 +54,27 @@ const editorOptions: editor.IStandaloneEditorConstructionOptions = {
   },
 }
 
-export const Validation = ({
-  schema,
-  isLoading,
+export const Validation = memo(function Validation({
+  schemaValidation,
   value,
   index,
   onChange,
   onAdd,
   onRemove,
-  onClear,
-}: Props) => {
+}: Props) {
   const [isPopoverOpen, {close, open}] = useDisclosure(false)
 
   const matches = useMediaQuery('(min-width: 1200px)')
   const [isResultManuallyOpen, setIsResultManuallyOpen] = useState<boolean | null>(null)
   const isResultOpen = isResultManuallyOpen ?? !!matches
 
-  const validation = isLoading
-    ? undefined
-    : schema
-      ? zod.validateValue(schema, value)
-      : {success: false as const, error: 'Invalid schema'}
+  const validation = useMemo(() => {
+    if (!schemaValidation) return undefined
+    if (!schemaValidation.success || !schemaValidation.data) {
+      return {success: false as const, error: 'Invalid schema'}
+    }
+    return zod.validateValue(schemaValidation.data, value)
+  }, [schemaValidation, value])
 
   const parsedData =
     validation?.success &&
@@ -93,7 +91,7 @@ export const Validation = ({
       <Flex align="center" className={classes.valueTitle} gap="sm" justify="space-between">
         <Flex gap="sm" align="center">
           Value #{index + 1}
-          {isLoading && <Loader size={18} />}
+          {!schemaValidation && <Loader size={18} />}
           {validation?.success && (
             <Popover opened={isPopoverOpen}>
               <Popover.Target>
@@ -157,7 +155,11 @@ export const Validation = ({
         <Flex gap="sm">
           <CopyButton value={value || ''} label="Copy value" />
           <Tooltip label="Clear value" withArrow>
-            <ActionIcon variant="light" aria-label="Clear value" onClick={() => onClear(index)}>
+            <ActionIcon
+              variant="light"
+              aria-label="Clear value"
+              onClick={() => onChange(index, '')}
+            >
               <LuEraser />
             </ActionIcon>
           </Tooltip>
@@ -171,7 +173,7 @@ export const Validation = ({
               variant="light"
               disabled={onRemove === undefined}
               aria-label="Remove value"
-              onClick={() => onRemove?.()}
+              onClick={() => onRemove?.(index)}
             >
               <FiMinus />
             </ActionIcon>
@@ -195,7 +197,7 @@ export const Validation = ({
             theme={computedColorScheme === 'light' ? 'vs' : 'vs-dark'}
             onChange={(value) => {
               // Keep the controlled value in sync before Monaco accepts another keystroke.
-              flushSync(() => onChange?.(value ?? ''))
+              flushSync(() => onChange(index, value ?? ''))
             }}
             defaultLanguage="typescript"
             options={editorOptions}
@@ -216,4 +218,4 @@ export const Validation = ({
       </div>
     </Box>
   )
-}
+})
