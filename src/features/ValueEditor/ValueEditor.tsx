@@ -14,7 +14,7 @@ import {
 import {useDisclosure, useMediaQuery} from '@mantine/hooks'
 import Editor from '@monaco-editor/react'
 import type {editor} from 'monaco-editor'
-import {memo, useMemo, useState} from 'react'
+import {memo, useDeferredValue, useMemo, useState} from 'react'
 import {flushSync} from 'react-dom'
 import {FiAlertCircle, FiCheckCircle, FiEye, FiEyeOff, FiMinus, FiPlus} from 'react-icons/fi'
 import {LuEraser} from 'react-icons/lu'
@@ -68,13 +68,14 @@ export const Validation = memo(function Validation({
   const [isResultManuallyOpen, setIsResultManuallyOpen] = useState<boolean | null>(null)
   const isResultOpen = isResultManuallyOpen ?? !!matches
 
+  const validationValue = useDeferredValue(value)
   const validation = useMemo(() => {
     if (!schemaValidation) return undefined
     if (!schemaValidation.success || !schemaValidation.data) {
       return {success: false as const, error: 'Invalid schema'}
     }
-    return zod.validateValue(schemaValidation.data, value)
-  }, [schemaValidation, value])
+    return zod.validateValue(schemaValidation.data, validationValue)
+  }, [schemaValidation, validationValue])
 
   const parsedData =
     validation?.success &&

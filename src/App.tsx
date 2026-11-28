@@ -2,7 +2,7 @@ import {ActionIcon, Box, Button, Flex, Tooltip, useComputedColorScheme} from '@m
 import {useMediaQuery} from '@mantine/hooks'
 import {notifications} from '@mantine/notifications'
 import Editor, {type Monaco, useMonaco} from '@monaco-editor/react'
-import {useCallback, useEffect, useMemo, useState} from 'react'
+import {useCallback, useDeferredValue, useEffect, useMemo, useState} from 'react'
 import {flushSync} from 'react-dom'
 import {FiAlertCircle, FiLink} from 'react-icons/fi'
 import {LuEraser, LuRefreshCw} from 'react-icons/lu'
@@ -185,9 +185,10 @@ const App = () => {
     getInitialValueInEffect: false,
   })
 
+  const validationSource = useDeferredValue(schema)
   const schemaValidation = useMemo(
-    () => (activeVersion ? zod.validateSchema(schema) : undefined),
-    [activeVersion, schema],
+    () => (activeVersion ? zod.validateSchema(validationSource) : undefined),
+    [activeVersion, validationSource],
   )
   const schemaError =
     schemaValidation && !schemaValidation.success ? schemaValidation.error : undefined
