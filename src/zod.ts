@@ -139,6 +139,15 @@ function resetZodConfig() {
   _z.config(_z.locales.en())
 }
 
+let previousCompilation: {source: string; code: string} | undefined
+
+function compileSchema(source: string): string {
+  if (previousCompilation?.source === source) return previousCompilation.code
+  const code = transpileSchema(ensureReturnInSchema(source))
+  previousCompilation = {source, code}
+  return code
+}
+
 export function validateSchema(schema: string): SchemaValidation {
   try {
     if (schema.length < 3) throw new Error('Schema is too short')
@@ -147,11 +156,7 @@ export function validateSchema(schema: string): SchemaValidation {
     // a z.config(...) call correctly reverts to the default state.
     resetZodConfig()
 
-    // Add 'return' to the last standalone z.* expression (if any)
-    const codeWithReturn = ensureReturnInSchema(schema)
-
-    // Transpile the code
-    const transpiledCode = transpileSchema(codeWithReturn)
+    const transpiledCode = compileSchema(schema)
 
     // Execute the transpiled code
     const data = new Function('z', transpiledCode)(_z) as ZodSchema
