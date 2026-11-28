@@ -139,12 +139,12 @@ function resetZodConfig() {
   _z.config(_z.locales.en())
 }
 
-let previousCompilation: {source: string; code: string} | undefined
+let cachedTranspilation: {source: string; code: string} | undefined
 
-function compileSchema(source: string): string {
-  if (previousCompilation?.source === source) return previousCompilation.code
+function getOrTranspileSchema(source: string): string {
+  if (cachedTranspilation?.source === source) return cachedTranspilation.code
   const code = transpileSchema(ensureReturnInSchema(source))
-  previousCompilation = {source, code}
+  cachedTranspilation = {source, code}
   return code
 }
 
@@ -156,7 +156,7 @@ export function validateSchema(schema: string): SchemaValidation {
     // a z.config(...) call correctly reverts to the default state.
     resetZodConfig()
 
-    const transpiledCode = compileSchema(schema)
+    const transpiledCode = getOrTranspileSchema(schema)
 
     // Execute the transpiled code
     const data = new Function('z', transpiledCode)(_z) as ZodSchema
