@@ -156,6 +156,7 @@ export function validateSchema(schema: string): SchemaValidation {
     // a z.config(...) call correctly reverts to the default state.
     resetZodConfig()
 
+    // Transpile the code
     const transpiledCode = getOrTranspileSchema(schema)
 
     // Execute the transpiled code
