@@ -122,20 +122,27 @@ test('switching packages swaps the untouched default schema in both directions',
 test('switching packages preserves a custom schema', async ({page, codeEditors}) => {
   const latestZodVersion = (await zod.getVersions('latest'))[0]
 
-  await codeEditors.writeSchema({text: 'z.string()'})
+  // The fluent min method is available only in full Zod. The same editor text
+  // must be re-evaluated with each newly loaded runtime.
+  await codeEditors.writeSchema({text: 'z.string().min(2)'})
+  await codeEditors.writeValue({text: '"ok"'})
   const customSchema = await codeEditors.getSchemaEditorContent()
+  const valid = page.getByRole('button', {name: 'Valid', exact: true})
+  await expect(valid).toBeVisible()
 
   await page.getByRole('button', {name: `zod v${latestZodVersion.version}`}).click()
   await page.getByText('zod/mini').click()
   await page.getByRole('option', {name: latestZodVersion.version}).click()
 
   expect(await codeEditors.getSchemaEditorContent()).toBe(customSchema)
+  await expect(page.getByRole('button', {name: 'Invalid', exact: true})).toBeVisible()
 
   await page.getByRole('button', {name: `zod mini v${latestZodVersion.version}`}).click()
   await page.getByText('zod', {exact: true}).click()
   await page.getByRole('option', {name: latestZodVersion.version}).click()
 
   expect(await codeEditors.getSchemaEditorContent()).toBe(customSchema)
+  await expect(valid).toBeVisible()
 })
 
 test('has default schema', async ({codeEditors}) => {
