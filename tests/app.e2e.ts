@@ -169,6 +169,34 @@ test('has invalid marker when an invalid value is in the Value Editor', async ({
   await expect(page.locator('button').filter({hasText: /^Invalid$/})).toBeVisible()
 })
 
+test('editing one value reuses the schema and the other value until the schema changes', async ({
+  page,
+  codeEditors,
+}) => {
+  const valid = page.getByRole('button', {name: 'Valid', exact: true})
+  const invalid = page.getByRole('button', {name: 'Invalid', exact: true})
+  await codeEditors.writeSchema({text: 'performance.mark("test-schema")\nreturn z.string()'})
+  await codeEditors.writeValue({text: '(performance.mark("test-first-value"), "one")'})
+  await expect(valid).toHaveCount(1)
+  await page.getByRole('button', {name: 'Add value'}).click()
+  await expect(invalid).toHaveCount(1)
+  await page.evaluate(() => {
+    performance.clearMarks('test-schema')
+    performance.clearMarks('test-first-value')
+  })
+
+  await codeEditors.writeValue({nth: 1, text: '"two"'})
+  await expect(valid).toHaveCount(2)
+  expect(
+    await page.evaluate(() =>
+      ['test-schema', 'test-first-value'].map((name) => performance.getEntriesByName(name).length),
+    ),
+  ).toEqual([0, 0])
+
+  await codeEditors.writeSchema({text: 'z.number()'})
+  await expect(invalid).toHaveCount(2)
+})
+
 test('reset schema and values clears a shared URL and persists defaults', async ({
   page,
   codeEditors,

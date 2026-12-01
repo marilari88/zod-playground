@@ -248,7 +248,7 @@ type ZodIssue = {
   message: string
 }
 
-type SchemaValidation =
+export type SchemaValidation =
   | {
       success: true
       data: ZodSchema

@@ -2,7 +2,7 @@ import {ActionIcon, Box, Button, Flex, Tooltip, useComputedColorScheme} from '@m
 import {useMediaQuery} from '@mantine/hooks'
 import {notifications} from '@mantine/notifications'
 import Editor, {type Monaco, useMonaco} from '@monaco-editor/react'
-import {useEffect, useMemo, useState} from 'react'
+import {useCallback, useEffect, useMemo, useState} from 'react'
 import {flushSync} from 'react-dom'
 import {FiAlertCircle, FiLink} from 'react-icons/fi'
 import {LuEraser, LuRefreshCw} from 'react-icons/lu'
@@ -124,6 +124,18 @@ const App = () => {
     persistAppData(data)
   }
 
+  const addValue = useCallback(() => setValues((current) => [...current, '']), [])
+  const removeValue = useCallback((index: number) => {
+    setValues((current) => current.filter((_, i) => i !== index))
+  }, [])
+  const updateValue = useCallback((index: number, value: string) => {
+    setValues((current) => {
+      const next = [...current]
+      next[index] = value
+      return next
+    })
+  }, [])
+
   const isAppDataDefault =
     schema === DEFAULT_APP_DATA.schema &&
     values.length === DEFAULT_APP_DATA.values.length &&
@@ -177,7 +189,6 @@ const App = () => {
     () => (activeVersion ? zod.validateSchema(schema) : undefined),
     [activeVersion, schema],
   )
-  const evaluatedSchema = schemaValidation?.success ? schemaValidation.data : undefined
   const schemaError =
     schemaValidation && !schemaValidation.success ? schemaValidation.error : undefined
 
@@ -329,36 +340,12 @@ const App = () => {
                   <Validation
                     // biome-ignore lint/suspicious/noArrayIndexKey: items order does not change
                     key={`val${index}`}
-                    schema={evaluatedSchema}
-                    isLoading={isLoading}
+                    schemaValidation={schemaValidation}
                     value={value}
                     index={index}
-                    onAdd={() => {
-                      setValues((values) => [...values, ''])
-                    }}
-                    onRemove={
-                      values.length > 1
-                        ? () => {
-                            setValues((values) => {
-                              return values.filter((_, i) => i !== index)
-                            })
-                          }
-                        : undefined
-                    }
-                    onClear={(clearedIndex) => {
-                      setValues((values) => {
-                        const newValues = [...values]
-                        newValues[clearedIndex] = ''
-                        return newValues
-                      })
-                    }}
-                    onChange={(newValue) => {
-                      setValues((values) => {
-                        const newValues = [...values]
-                        newValues[index] = newValue
-                        return newValues
-                      })
-                    }}
+                    onAdd={addValue}
+                    onRemove={values.length > 1 ? removeValue : undefined}
+                    onChange={updateValue}
                   />
                 )
               })}
