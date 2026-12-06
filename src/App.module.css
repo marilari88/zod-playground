@@ -34,6 +34,13 @@
   overflow: auto;
 }
 
+.rightPanel,
+.valuePanels,
+.valuePanel {
+  /* biome-ignore lint/complexity/noImportantStyles: The panel library sets touch-action inline. Allow native scrolling in the value stack. */
+  touch-action: auto !important;
+}
+
 .sectionTitle {
   height: 40px;
   padding-inline: var(--mantine-spacing-lg);

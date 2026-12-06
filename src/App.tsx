@@ -124,7 +124,12 @@ const App = () => {
 
   const applyAppData = (data: AppData) => {
     setSchema(data.schema)
-    setValuePanels(data.values.map(createValuePanel))
+    setValuePanels(
+      data.values.map((value, index) => {
+        const panel = valuePanels[index]
+        return panel ? {...panel, value} : createValuePanel(value)
+      }),
+    )
     setVersion(data.version)
     setIsZodMini(data.isZodMini)
     persistAppData(data)
@@ -342,6 +347,7 @@ const App = () => {
           <ResizableHandle withHandle />
           <ResizablePanel className={classes.rightPanel} defaultSize={50} minSize={30}>
             <ResizablePanelGroup
+              className={classes.valuePanels}
               orientation="vertical"
               style={{minHeight: valuePanels.length * 200}}
             >
@@ -355,6 +361,7 @@ const App = () => {
                   )}
                   <ResizablePanel
                     id={id}
+                    className={classes.valuePanel}
                     minSize="80px"
                     role="region"
                     aria-label={`Value #${index + 1}`}

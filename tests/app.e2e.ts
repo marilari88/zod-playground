@@ -174,6 +174,37 @@ test('resizes adjacent value editors and updates the handles when values change'
   await expect(handle).toHaveCount(0)
 })
 
+test('a swipe on a value header scrolls the stack', async ({page, context, browserName}) => {
+  test.skip(browserName !== 'chromium', 'Touch input is dispatched through the Chromium protocol')
+  await page.setViewportSize({width: 640, height: 600})
+  const first = valuePanel(page)
+  await expect(first.getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
+  await first.getByRole('button', {name: 'Add value'}).click()
+  await first.getByRole('button', {name: 'Add value'}).click()
+
+  const header = first.getByText(/^Value #1/)
+  await expect(header).toBeInViewport()
+  const {x, y} = await header.evaluate((element) => {
+    const {left, top, height} = element.getBoundingClientRect()
+    return {x: left + 5, y: top + height / 2}
+  })
+  const session = await context.newCDPSession(page)
+  try {
+    await session.send('Emulation.setTouchEmulationEnabled', {enabled: true})
+    await session.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x, y}]})
+    for (const distance of [25, 55, 85, 115]) {
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{x, y: y - distance}],
+      })
+    }
+    await session.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []})
+    await expect(header).not.toBeInViewport()
+  } finally {
+    await session.detach()
+  }
+})
+
 test('has invalid marker when an invalid value is in the Value Editor', async ({
   page,
   codeEditors,
@@ -267,6 +298,28 @@ test('reset schema and values can be undone', async ({page, codeEditors}) => {
   await expect(page).toHaveURL(sharedUrl)
   expect(await codeEditors.getSchemaEditorContent()).toContain('z.string()')
   expect(await codeEditors.getValueEditorsContent()).toContain('"beforereset"')
+})
+
+test('schema-only reset and undo preserve the value editor’s settings and edit history', async ({
+  page,
+  codeEditors,
+}) => {
+  await page.setViewportSize({width: 1440, height: 900})
+  const first = valuePanel(page)
+  await first.getByRole('button', {name: 'Hide results'}).click()
+  await codeEditors.writeValue({text: '"earlier edit"'})
+  await codeEditors.writeValue({text: DEFAULT_APP_DATA.values[0]})
+  await codeEditors.writeSchema({text: 'z.string()'})
+
+  const showResults = first.getByRole('button', {name: 'Show results'})
+  await page.getByRole('button', {name: 'Reset schema and values'}).click()
+  await expect(showResults).toBeVisible()
+  await page.getByRole('button', {name: 'Undo', exact: true}).click()
+  await expect(showResults).toBeVisible()
+
+  await first.getByRole('code').click()
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(first.getByRole('code').locator('.view-lines')).toHaveText('"earlier edit"')
 })
 
 test('should display results by default on wide screen', async ({page, codeEditors}) => {
