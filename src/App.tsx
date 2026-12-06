@@ -268,7 +268,7 @@ const App = () => {
           orientation={isNarrowViewport ? 'vertical' : 'horizontal'}
           className={classes.main}
         >
-          <ResizablePanel className={classes.leftPanel} defaultSize={50} minSize={28}>
+          <ResizablePanel className={classes.leftPanel} defaultSize="50%" minSize="28%">
             <Flex className={classes.sectionTitle} align="center" justify="space-between" gap="sm">
               <Flex gap="sm" align="center" flex={1}>
                 Schema
@@ -339,8 +339,8 @@ const App = () => {
               />
             </ResizablePanelGroup>
           </ResizablePanel>
-          <ResizableHandle withHandle />
-          <ResizablePanel className={classes.rightPanel} defaultSize={50} minSize={30}>
+          <ResizableHandle withHandle aria-label="Resize schema and values" />
+          <ResizablePanel className={classes.rightPanel} defaultSize="50%" minSize="30%">
             <ResizablePanelGroup
               orientation="vertical"
               style={{minHeight: valuePanels.length * 200}}
