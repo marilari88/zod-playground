@@ -33,6 +33,7 @@ import {
 import {getVersionDtsContents} from './versionMetadata'
 import * as zod from './zod'
 
+const defaultVersion = (await zod.getVersions('latest'))[0].version
 await initMonaco()
 
 const loadZodVersion = async ({
@@ -73,17 +74,19 @@ const loadZodVersion = async ({
   return false
 }
 
-const initialAppData =
-  getAppDataFromSearchParams() ?? getAppDataFromLocalStorage() ?? DEFAULT_APP_DATA
-
 const RESET_NOTIFICATION_ID = 'app-data-reset'
 
 const getDefaultAppData = (): AppData => ({
   schema: DEFAULT_APP_DATA.schema,
   values: [...DEFAULT_APP_DATA.values],
-  version: DEFAULT_APP_DATA.version,
+  version: defaultVersion,
   isZodMini: DEFAULT_APP_DATA.isZodMini,
 })
+
+const initialAppData =
+  getAppDataFromSearchParams(defaultVersion) ??
+  getAppDataFromLocalStorage(defaultVersion) ??
+  getDefaultAppData()
 
 const isDefaultSchema = (schema: string, isZodMini: boolean) =>
   schema === (isZodMini ? DEFAULT_APP_DATA.zodMiniSchema : DEFAULT_APP_DATA.schema)
@@ -140,7 +143,7 @@ const App = () => {
     schema === DEFAULT_APP_DATA.schema &&
     values.length === DEFAULT_APP_DATA.values.length &&
     values.every((value, index) => value === DEFAULT_APP_DATA.values[index]) &&
-    version === DEFAULT_APP_DATA.version &&
+    version === defaultVersion &&
     isZodMini === DEFAULT_APP_DATA.isZodMini
 
   const resetAppData = () => {

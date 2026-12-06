@@ -4,7 +4,7 @@ import {test} from './fixtures'
 async function waitForInitialInference(panel: Locator) {
   // A fresh page downloads Zod declarations and starts Monaco's TypeScript worker.
   // Check the whole panel so a failure includes any inference error message.
-  await expect(panel).toContainText('name: string;', {timeout: 15_000})
+  await expect(panel).toContainText('departsAt: Date;', {timeout: 15_000})
 }
 
 test('switches between input and output for transforms, defaults, coercion, and typed schemas', async ({
@@ -17,6 +17,7 @@ test('switches between input and output for transforms, defaults, coercion, and 
   const output = panel.getByRole('radio', {name: 'Output', exact: true})
   await waitForInitialInference(panel)
   await expect(output).toBeChecked()
+  await expect(preview).toContainText('mode:')
 
   await codeEditors.writeSchema({text: 'z.string().transform(value => value.length)'})
   await expect(preview).toHaveText('type InferredOutput = number')
@@ -79,8 +80,8 @@ test('refreshes inference when switching to Mini and Zod 3', async ({page}) => {
   await page.getByText('zod/mini', {exact: true}).click()
   await page.getByRole('option').first().click()
   await expect(page.getByRole('button', {name: /^Zod Mini v/})).toBeVisible()
-  await expect(preview).toContainText('name: string;')
-  await expect(preview).toContainText('birth_year?: number')
+  await expect(preview).toContainText('departsAt: Date;')
+  await expect(preview).toContainText('mode?:')
   await expect(panel.getByRole('radio', {name: 'Input', exact: true})).toBeChecked()
 
   await page.getByRole('button', {name: /^Zod Mini v/}).click()
@@ -88,8 +89,8 @@ test('refreshes inference when switching to Mini and Zod 3', async ({page}) => {
   await page.getByPlaceholder('Search a version').fill('3.25.76')
   await page.getByRole('option', {name: '3.25.76', exact: true}).click()
   await expect(page.getByRole('button', {name: 'Zod v3.25.76', exact: true})).toBeVisible()
-  await expect(preview).toContainText('name: string;')
-  await expect(preview).toContainText('birth_year?: number')
+  await expect(preview).toContainText('departsAt: Date;')
+  await expect(preview).toContainText('mode?:')
 })
 
 test('does not offer stale types when a declaration download fails', async ({page}) => {
