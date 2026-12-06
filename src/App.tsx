@@ -6,6 +6,7 @@ import {Fragment, useCallback, useEffect, useMemo, useState} from 'react'
 import {flushSync} from 'react-dom'
 import {FiAlertCircle, FiLink} from 'react-icons/fi'
 import {LuEraser, LuRefreshCw} from 'react-icons/lu'
+import {useGroupRef} from 'react-resizable-panels'
 import classes from './App.module.css'
 import {DEFAULT_APP_DATA, EDITOR_OPTIONS} from './constants'
 import {ColorSchemeToggle} from './features/ColorSchemeToggle'
@@ -102,6 +103,7 @@ const App = () => {
   }>()
   const [schema, setSchema] = useState<string>(() => initialAppData.schema)
   const [valuePanels, setValuePanels] = useState(() => initialAppData.values.map(createValuePanel))
+  const valueGroupRef = useGroupRef()
   const [version, setVersion] = useState(initialAppData.version)
   const [isZodMini, setIsZodMini] = useState(initialAppData.isZodMini)
   const activeVersion =
@@ -142,6 +144,17 @@ const App = () => {
       current.map((panel, i) => (i === index ? {...panel, value} : panel)),
     )
   }, [])
+
+  const equalizeValueHeights = (upperId: string, lowerId: string) => {
+    const group = valueGroupRef.current
+    if (!group) return
+
+    const layout = group.getLayout()
+    if (!(upperId in layout) || !(lowerId in layout)) return
+
+    const half = (layout[upperId] + layout[lowerId]) / 2
+    group.setLayout({...layout, [upperId]: half, [lowerId]: half})
+  }
 
   const isAppDataDefault =
     schema === DEFAULT_APP_DATA.schema &&
@@ -342,6 +355,7 @@ const App = () => {
           <ResizableHandle withHandle aria-label="Resize schema and values" />
           <ResizablePanel className={classes.rightPanel} defaultSize="50%" minSize="30%">
             <ResizablePanelGroup
+              groupRef={valueGroupRef}
               orientation="vertical"
               style={{minHeight: valuePanels.length * 200}}
             >
@@ -350,7 +364,9 @@ const App = () => {
                   {index > 0 && (
                     <ResizableHandle
                       withHandle
+                      disableDoubleClick
                       aria-label={`Resize values ${index} and ${index + 1}`}
+                      onDoubleClick={() => equalizeValueHeights(valuePanels[index - 1].id, id)}
                     />
                   )}
                   <ResizablePanel
