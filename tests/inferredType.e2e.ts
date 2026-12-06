@@ -7,10 +7,7 @@ async function waitForInitialInference(panel: Locator) {
   await expect(panel).toContainText('departsAt: Date;', {timeout: 15_000})
 }
 
-test('switches between input and output for transforms, defaults, coercion, and typed schemas', async ({
-  page,
-  codeEditors,
-}) => {
+test('switches between input and output types', async ({page, codeEditors}) => {
   const panel = page.getByRole('region', {name: 'Inferred type', exact: true})
   const preview = panel.locator('pre')
   const input = panel.getByRole('radio', {name: 'Input', exact: true})
