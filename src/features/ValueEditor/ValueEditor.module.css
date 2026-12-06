@@ -1,7 +1,7 @@
 .valueContainer {
   display: flex;
   flex-direction: column;
-  grid-template-rows: auto 1fr auto;
+  height: 100%;
 }
 
 .valueTitle {
@@ -16,7 +16,8 @@
 .valueEditorContainer {
   display: flex;
   overflow: auto;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
 }
 
 .valueEditor {
@@ -31,6 +32,7 @@
 }
 
 .valueResult {
+  overflow: auto;
   padding-inline: var(--mantine-spacing-sm);
   border-left: 1px solid var(--mantine-color-neutral-2);
   display: block;

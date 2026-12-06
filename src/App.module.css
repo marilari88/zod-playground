@@ -47,17 +47,3 @@
   flex: 1;
   min-height: 0;
 }
-
-.valuesStack {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: auto;
-
-  & > * {
-    flex-basis: 200px;
-    flex-shrink: 0;
-    flex-grow: 1;
-    overflow-y: auto;
-  }
-}

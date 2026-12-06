@@ -4,6 +4,9 @@ import {DEFAULT_APP_DATA} from '../src/constants'
 import * as zod from '../src/zod'
 import {test} from './fixtures'
 
+const valuePanel = (page: Page, number = 1) =>
+  page.getByRole('region', {name: `Value #${number}`, exact: true})
+
 const shareCurrentAppData = async (page: Page) => {
   // Firefox does not allow clipboard reads in Playwright, so capture the app's
   // clipboard write instead while still verifying the URL produced by Share.
@@ -129,7 +132,7 @@ test('switching packages preserves a custom schema', async ({page, codeEditors})
   await codeEditors.writeSchema({text: 'z.string().min(2)'})
   await codeEditors.writeValue({text: '"ok"'})
   const customSchema = await codeEditors.getSchemaEditorContent()
-  const valid = page.getByRole('button', {name: 'Valid', exact: true})
+  const valid = valuePanel(page).getByRole('button', {name: 'Valid', exact: true})
   await expect(valid).toBeVisible()
 
   await page.getByRole('button', {name: `zod v${latestZodVersion.version}`}).click()
@@ -137,7 +140,7 @@ test('switching packages preserves a custom schema', async ({page, codeEditors})
   await page.getByRole('option', {name: latestZodVersion.version}).click()
 
   expect(await codeEditors.getSchemaEditorContent()).toBe(customSchema)
-  await expect(page.getByRole('button', {name: 'Invalid', exact: true})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Invalid', exact: true})).toBeVisible()
 
   await page.getByRole('button', {name: `zod mini v${latestZodVersion.version}`}).click()
   await page.getByText('zod', {exact: true}).click()
@@ -151,8 +154,25 @@ test('has default schema', async ({page}) => {
   const schemaLines = page.getByRole('code').first().locator('.view-line')
   await expect(schemaLines).toHaveText(DEFAULT_APP_DATA.schema.split('\n'))
   await expect(page.getByRole('button', {name: 'Add value'})).toHaveCount(1)
-  await expect(page.getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
-  await expect(page.getByText(/"mode":\s*"train"/)).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
+  await expect(valuePanel(page).getByText(/"mode":\s*"train"/)).toBeVisible()
+})
+
+test('resizes adjacent value editors and updates the handles when values change', async ({
+  page,
+}) => {
+  const handle = page.getByRole('separator', {name: 'Resize values 1 and 2'})
+  await expect(handle).toHaveCount(0)
+  await valuePanel(page).getByRole('button', {name: 'Add value'}).click()
+  await expect(handle).toBeVisible()
+  const height = () => valuePanel(page).evaluate((panel) => panel.getBoundingClientRect().height)
+  const initialHeight = await height()
+  await handle.press('ArrowDown')
+  await expect.poll(height).toBeGreaterThan(initialHeight)
+
+  await valuePanel(page, 2).getByRole('button', {name: 'Remove value'}).click()
+  await expect(handle).toHaveCount(0)
+  await expect(valuePanel(page).getByText(/"mode":\s*"train"/)).toBeVisible()
 })
 
 test('has invalid marker when an invalid value is in the Value Editor', async ({
@@ -163,7 +183,7 @@ test('has invalid marker when an invalid value is in the Value Editor', async ({
     text: 'Invalid value',
   })
 
-  await expect(page.locator('button').filter({hasText: /^Invalid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Invalid', exact: true})).toBeVisible()
 })
 
 test('editing one value reuses the schema and the other value until the schema changes', async ({
@@ -175,7 +195,7 @@ test('editing one value reuses the schema and the other value until the schema c
   await codeEditors.writeSchema({text: 'performance.mark("test-schema")\nreturn z.string()'})
   await codeEditors.writeValue({text: '(performance.mark("test-first-value"), "one")'})
   await expect(valid).toHaveCount(1)
-  await page.getByRole('button', {name: 'Add value'}).click()
+  await valuePanel(page).getByRole('button', {name: 'Add value'}).click()
   await expect(invalid).toHaveCount(1)
   await page.evaluate(() => {
     performance.clearMarks('test-schema')
@@ -256,13 +276,13 @@ test('should display results by default on wide screen', async ({page, codeEdito
     text: '----',
   })
 
-  await expect(page.getByText(/invalid schema/i)).toBeVisible()
+  await expect(valuePanel(page).getByText(/invalid schema/i)).toBeVisible()
 
-  await page.getByRole('button', {name: 'Hide results'}).click()
-  await expect(page.getByText(/invalid schema/i)).not.toBeVisible()
+  await valuePanel(page).getByRole('button', {name: 'Hide results'}).click()
+  await expect(valuePanel(page).getByText(/invalid schema/i)).not.toBeVisible()
 
-  await page.getByRole('button', {name: 'Show results'}).click()
-  await expect(page.getByText(/invalid schema/i)).toBeVisible()
+  await valuePanel(page).getByRole('button', {name: 'Show results'}).click()
+  await expect(valuePanel(page).getByText(/invalid schema/i)).toBeVisible()
 })
 
 test('should hide results by default on narrow screen', async ({page, codeEditors}) => {
@@ -271,12 +291,12 @@ test('should hide results by default on narrow screen', async ({page, codeEditor
     text: '----',
   })
 
-  await expect(page.getByText(/invalid schema/i)).not.toBeVisible()
-  await page.getByRole('button', {name: 'Show results'}).click()
-  await expect(page.getByText(/invalid schema/i)).toBeVisible()
+  await expect(valuePanel(page).getByText(/invalid schema/i)).not.toBeVisible()
+  await valuePanel(page).getByRole('button', {name: 'Show results'}).click()
+  await expect(valuePanel(page).getByText(/invalid schema/i)).toBeVisible()
 
-  await page.getByRole('button', {name: 'Hide results'}).click()
-  await expect(page.getByText(/invalid schema/i)).not.toBeVisible()
+  await valuePanel(page).getByRole('button', {name: 'Hide results'}).click()
+  await expect(valuePanel(page).getByText(/invalid schema/i)).not.toBeVisible()
 })
 
 test('supports TypeScript enum with z.nativeEnum()', async ({page, codeEditors}) => {
@@ -296,7 +316,7 @@ z.nativeEnum(ProductTypes)`,
   })
 
   // Should show Valid badge
-  await expect(page.locator('button').filter({hasText: /^Valid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
 
   // Test invalid enum value
   await codeEditors.writeValue({
@@ -304,7 +324,7 @@ z.nativeEnum(ProductTypes)`,
   })
 
   // Should show Invalid badge
-  await expect(page.locator('button').filter({hasText: /^Invalid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Invalid', exact: true})).toBeVisible()
 })
 
 test('supports const declarations in schema', async ({page, codeEditors}) => {
@@ -321,7 +341,7 @@ z.object({
     text: '{name: "John", age: 30}',
   })
 
-  await expect(page.locator('button').filter({hasText: /^Valid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
 })
 
 test('setting locale then removing it resets to English', async ({page, codeEditors}) => {
@@ -338,8 +358,8 @@ return schema`,
 
   await codeEditors.writeValue({text: '{name: "a"}'})
 
-  await expect(page.locator('button').filter({hasText: /^Invalid$/})).toBeVisible()
-  await expect(page.getByText(/demasiado|peque|caracteres/i)).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Invalid', exact: true})).toBeVisible()
+  await expect(valuePanel(page).getByText(/demasiado|peque|caracteres/i)).toBeVisible()
 
   await codeEditors.writeSchema({
     text: `// Remove locale config so errors fall back to English
@@ -350,8 +370,8 @@ const schema = z.object({
 return schema`,
   })
 
-  await expect(page.locator('button').filter({hasText: /^Invalid$/})).toBeVisible()
-  await expect(page.getByText(/too small|expected string|characters/i)).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Invalid', exact: true})).toBeVisible()
+  await expect(valuePanel(page).getByText(/too small|expected string|characters/i)).toBeVisible()
 })
 
 test('supports nested schemas with const declarations', async ({page, codeEditors}) => {
@@ -371,14 +391,14 @@ z.object({
     text: '{name: "John", address: {street: "123 Main St", city: "NYC"}}',
   })
 
-  await expect(page.locator('button').filter({hasText: /^Valid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
 
   // Test invalid nested object
   await codeEditors.writeValue({
     text: '{name: "John", address: {street: "123 Main St"}}',
   })
 
-  await expect(page.locator('button').filter({hasText: /^Invalid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Invalid', exact: true})).toBeVisible()
 })
 
 test('supports explicit return statement in schema', async ({page, codeEditors}) => {
@@ -402,7 +422,7 @@ return z.object({
     text: '{status: "active", meta: {createdAt: "2025-01-01"}}',
   })
 
-  await expect(page.locator('button').filter({hasText: /^Valid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
 })
 
 test('supports multi-line z.union with nested z.object', async ({page, codeEditors}) => {
@@ -427,21 +447,21 @@ test('supports multi-line z.union with nested z.object', async ({page, codeEdito
     text: '{guid: "abc-123"}',
   })
 
-  await expect(page.locator('button').filter({hasText: /^Valid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
 
   // Test second union variant
   await codeEditors.writeValue({
     text: '{term: {language: "en", value: "hello"}}',
   })
 
-  await expect(page.locator('button').filter({hasText: /^Valid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
 
   // Test invalid value
   await codeEditors.writeValue({
     text: '{invalid: "value"}',
   })
 
-  await expect(page.locator('button').filter({hasText: /^Invalid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Invalid', exact: true})).toBeVisible()
 })
 
 test('supports multi-line z.union with leading indentation', async ({page, codeEditors}) => {
@@ -465,7 +485,7 @@ test('supports multi-line z.union with leading indentation', async ({page, codeE
     text: '{guid: "test-guid"}',
   })
 
-  await expect(page.locator('button').filter({hasText: /^Valid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
 })
 
 test('supports multi-line z.union with consistent indentation', async ({page, codeEditors}) => {
@@ -489,7 +509,7 @@ test('supports multi-line z.union with consistent indentation', async ({page, co
     text: '{term: {language: "fr", value: "bonjour"}}',
   })
 
-  await expect(page.locator('button').filter({hasText: /^Valid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
 })
 
 test('uses the last standalone z.* expression when iterating on schema design', async ({
@@ -505,7 +525,7 @@ test('uses the last standalone z.* expression when iterating on schema design', 
     text: '{name: "John"}',
   })
 
-  await expect(page.locator('button').filter({hasText: /^Valid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
 
   // Second attempt - added age field (append to existing schema)
   // The previous value should now be invalid because it's missing 'age'
@@ -518,14 +538,14 @@ z.object({ name: z.string(), age: z.number() })`,
   })
 
   // Previous value {name: "John"} should be invalid now (missing age)
-  await expect(page.locator('button').filter({hasText: /^Invalid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Invalid', exact: true})).toBeVisible()
 
   // Update value to match second attempt schema
   await codeEditors.writeValue({
     text: '{name: "John", age: 30}',
   })
 
-  await expect(page.locator('button').filter({hasText: /^Valid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
 
   // Final version - with validation constraints (append to existing schema)
   // The previous value should now be invalid because age must be positive
@@ -541,7 +561,7 @@ z.object({ name: z.string().min(1), age: z.number().positive() })`,
   })
 
   // Value {name: "John", age: 30} should still be valid
-  await expect(page.locator('button').filter({hasText: /^Valid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
 
   // Test that validation constraints are enforced
   await codeEditors.writeValue({
@@ -549,19 +569,19 @@ z.object({ name: z.string().min(1), age: z.number().positive() })`,
   })
 
   // Should be invalid because name must have min 1 character
-  await expect(page.locator('button').filter({hasText: /^Invalid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Invalid', exact: true})).toBeVisible()
 
   await codeEditors.writeValue({
     text: '{name: "John", age: -5}',
   })
 
   // Should be invalid because age must be positive
-  await expect(page.locator('button').filter({hasText: /^Invalid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Invalid', exact: true})).toBeVisible()
 
   // Valid value for final schema
   await codeEditors.writeValue({
     text: '{name: "John", age: 25}',
   })
 
-  await expect(page.locator('button').filter({hasText: /^Valid$/})).toBeVisible()
+  await expect(valuePanel(page).getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
 })

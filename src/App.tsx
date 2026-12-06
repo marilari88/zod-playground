@@ -2,7 +2,7 @@ import {ActionIcon, Box, Button, Flex, Tooltip, useComputedColorScheme} from '@m
 import {useMediaQuery} from '@mantine/hooks'
 import {notifications} from '@mantine/notifications'
 import Editor, {type Monaco, useMonaco} from '@monaco-editor/react'
-import {useCallback, useEffect, useMemo, useState} from 'react'
+import {Fragment, useCallback, useEffect, useMemo, useState} from 'react'
 import {flushSync} from 'react-dom'
 import {FiAlertCircle, FiLink} from 'react-icons/fi'
 import {LuEraser, LuRefreshCw} from 'react-icons/lu'
@@ -91,6 +91,9 @@ const initialAppData =
 const isDefaultSchema = (schema: string, isZodMini: boolean) =>
   schema === (isZodMini ? DEFAULT_APP_DATA.zodMiniSchema : DEFAULT_APP_DATA.schema)
 
+let nextValueId = 0
+const createValuePanel = (value: string) => ({id: `value-panel-${nextValueId++}`, value})
+
 const App = () => {
   const [loadedVersion, setLoadedVersion] = useState<{
     version: string
@@ -98,7 +101,7 @@ const App = () => {
     hasTypeDefinitions: boolean
   }>()
   const [schema, setSchema] = useState<string>(() => initialAppData.schema)
-  const [values, setValues] = useState<Array<string>>(() => initialAppData.values)
+  const [valuePanels, setValuePanels] = useState(() => initialAppData.values.map(createValuePanel))
   const [version, setVersion] = useState(initialAppData.version)
   const [isZodMini, setIsZodMini] = useState(initialAppData.isZodMini)
   const activeVersion =
@@ -110,39 +113,40 @@ const App = () => {
   const appData = useMemo(
     () => ({
       schema,
-      values: values.filter((value) => typeof value === 'string'),
+      values: valuePanels.map((panel) => panel.value).filter((value) => typeof value === 'string'),
       version,
       isZodMini,
     }),
-    [schema, values, version, isZodMini],
+    [schema, valuePanels, version, isZodMini],
   )
 
   usePersistAppData(appData)
 
   const applyAppData = (data: AppData) => {
     setSchema(data.schema)
-    setValues([...data.values])
+    setValuePanels(data.values.map(createValuePanel))
     setVersion(data.version)
     setIsZodMini(data.isZodMini)
     persistAppData(data)
   }
 
-  const addValue = useCallback(() => setValues((current) => [...current, '']), [])
+  const addValue = useCallback(() => {
+    const panel = createValuePanel('')
+    setValuePanels((current) => [...current, panel])
+  }, [])
   const removeValue = useCallback((index: number) => {
-    setValues((current) => current.filter((_, i) => i !== index))
+    setValuePanels((current) => current.filter((_, i) => i !== index))
   }, [])
   const updateValue = useCallback((index: number, value: string) => {
-    setValues((current) => {
-      const next = [...current]
-      next[index] = value
-      return next
-    })
+    setValuePanels((current) =>
+      current.map((panel, i) => (i === index ? {...panel, value} : panel)),
+    )
   }, [])
 
   const isAppDataDefault =
     schema === DEFAULT_APP_DATA.schema &&
-    values.length === DEFAULT_APP_DATA.values.length &&
-    values.every((value, index) => value === DEFAULT_APP_DATA.values[index]) &&
+    appData.values.length === DEFAULT_APP_DATA.values.length &&
+    appData.values.every((value, index) => value === DEFAULT_APP_DATA.values[index]) &&
     version === defaultVersion &&
     isZodMini === DEFAULT_APP_DATA.isZodMini
 
@@ -337,22 +341,36 @@ const App = () => {
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel className={classes.rightPanel} defaultSize={50} minSize={30}>
-            <div className={classes.valuesStack}>
-              {values.map((value, index) => {
-                return (
-                  <Validation
-                    // biome-ignore lint/suspicious/noArrayIndexKey: items order does not change
-                    key={`val${index}`}
-                    schemaValidation={schemaValidation}
-                    value={value}
-                    index={index}
-                    onAdd={addValue}
-                    onRemove={values.length > 1 ? removeValue : undefined}
-                    onChange={updateValue}
-                  />
-                )
-              })}
-            </div>
+            <ResizablePanelGroup
+              orientation="vertical"
+              style={{minHeight: valuePanels.length * 200}}
+            >
+              {valuePanels.map(({id, value}, index) => (
+                <Fragment key={id}>
+                  {index > 0 && (
+                    <ResizableHandle
+                      withHandle
+                      aria-label={`Resize values ${index} and ${index + 1}`}
+                    />
+                  )}
+                  <ResizablePanel
+                    id={id}
+                    minSize="80px"
+                    role="region"
+                    aria-label={`Value #${index + 1}`}
+                  >
+                    <Validation
+                      schemaValidation={schemaValidation}
+                      value={value}
+                      index={index}
+                      onAdd={addValue}
+                      onRemove={valuePanels.length > 1 ? removeValue : undefined}
+                      onChange={updateValue}
+                    />
+                  </ResizablePanel>
+                </Fragment>
+              ))}
+            </ResizablePanelGroup>
           </ResizablePanel>
         </ResizablePanelGroup>
       </main>
