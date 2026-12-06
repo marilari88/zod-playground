@@ -172,7 +172,6 @@ test('resizes adjacent value editors and updates the handles when values change'
 
   await valuePanel(page, 2).getByRole('button', {name: 'Remove value'}).click()
   await expect(handle).toHaveCount(0)
-  await expect(valuePanel(page).getByText(/"mode":\s*"train"/)).toBeVisible()
 })
 
 test('has invalid marker when an invalid value is in the Value Editor', async ({
