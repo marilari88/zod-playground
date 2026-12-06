@@ -275,13 +275,25 @@ test('should display results by default on wide screen', async ({page, codeEdito
     text: '----',
   })
 
-  await expect(valuePanel(page).getByText(/invalid schema/i)).toBeVisible()
+  const panel = valuePanel(page)
+  const result = panel.getByText(/invalid schema/i)
+  const divider = panel.getByRole('separator', {name: 'Resize value 1 and output'})
+  const editorWidth = () => panel.getByRole('code').evaluate((editor) => editor.clientWidth)
+  await expect(result).toBeVisible()
+  await expect(divider).toHaveAttribute('aria-orientation', 'vertical')
+  const initialWidth = await editorWidth()
+  await divider.press('ArrowRight')
+  await expect.poll(editorWidth).toBeGreaterThan(initialWidth)
+  const resizedWidth = await editorWidth()
 
-  await valuePanel(page).getByRole('button', {name: 'Hide results'}).click()
-  await expect(valuePanel(page).getByText(/invalid schema/i)).not.toBeVisible()
+  await panel.getByRole('button', {name: 'Hide results'}).click()
+  await expect(result).not.toBeVisible()
+  await expect(divider).toHaveCount(0)
+  await expect.poll(editorWidth).toBeGreaterThan(resizedWidth)
 
-  await valuePanel(page).getByRole('button', {name: 'Show results'}).click()
-  await expect(valuePanel(page).getByText(/invalid schema/i)).toBeVisible()
+  await panel.getByRole('button', {name: 'Show results'}).click()
+  await expect(result).toBeVisible()
+  await expect.poll(editorWidth).toBe(resizedWidth)
 })
 
 test('should hide results by default on narrow screen', async ({page, codeEditors}) => {

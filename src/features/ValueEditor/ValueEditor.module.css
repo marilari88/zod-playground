@@ -14,30 +14,14 @@
 }
 
 .valueEditorContainer {
-  display: flex;
-  overflow: auto;
   flex: 1;
   min-height: 0;
 }
 
-.valueEditor {
+.valueResult {
   height: 100%;
   overflow: auto;
-  display: flex;
-  flex: 1;
-
-  & > * {
-    flex-grow: 1;
-  }
-}
-
-.valueResult {
-  overflow: auto;
   padding-inline: var(--mantine-spacing-sm);
-  border-left: 1px solid var(--mantine-color-neutral-2);
-  display: block;
-  flex: 1;
-
   white-space: pre-wrap;
   font-size: var(--mantine-font-size-sm);
 }

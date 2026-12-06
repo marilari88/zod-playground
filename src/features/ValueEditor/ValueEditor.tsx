@@ -14,10 +14,11 @@ import {
 import {useDisclosure, useMediaQuery} from '@mantine/hooks'
 import Editor from '@monaco-editor/react'
 import type {editor} from 'monaco-editor'
-import {memo, useMemo, useState} from 'react'
+import {memo, useId, useMemo, useState} from 'react'
 import {flushSync} from 'react-dom'
 import {FiAlertCircle, FiCheckCircle, FiEye, FiEyeOff, FiMinus, FiPlus} from 'react-icons/fi'
 import {LuEraser} from 'react-icons/lu'
+import {ResizableHandle, ResizablePanel, ResizablePanelGroup} from '../../ui/Resizable/resizable'
 import * as zod from '../../zod'
 import {CopyButton} from '../CopyButton'
 import classes from './ValueEditor.module.css'
@@ -63,6 +64,7 @@ export const Validation = memo(function Validation({
   onRemove,
 }: Props) {
   const [isPopoverOpen, {close, open}] = useDisclosure(false)
+  const panelId = useId()
 
   const matches = useMediaQuery('(min-width: 1200px)')
   const [isResultManuallyOpen, setIsResultManuallyOpen] = useState<boolean | null>(null)
@@ -191,8 +193,8 @@ export const Validation = memo(function Validation({
           </Tooltip>
         </Flex>
       </Flex>
-      <div className={classes.valueEditorContainer}>
-        <div className={classes.valueEditor}>
+      <ResizablePanelGroup orientation="horizontal" className={classes.valueEditorContainer}>
+        <ResizablePanel id={`${panelId}-input`} minSize="15%">
           <Editor
             theme={computedColorScheme === 'light' ? 'vs' : 'vs-dark'}
             onChange={(value) => {
@@ -203,19 +205,19 @@ export const Validation = memo(function Validation({
             options={editorOptions}
             value={value}
           />
-        </div>
-        <Box
-          style={{
-            display: isResultOpen ? 'block' : 'none',
-          }}
-          className={classes.valueResult}
-          data-open={isResultOpen}
-          c={errors ? 'red' : 'neutral.8'}
-        >
-          {parsedData && JSON.stringify(JSON.parse(parsedData), null, 4)}
-          {errors && errors}
-        </Box>
-      </div>
+        </ResizablePanel>
+        {isResultOpen && (
+          <>
+            <ResizableHandle withHandle aria-label={`Resize value ${index + 1} and output`} />
+            <ResizablePanel id={`${panelId}-output`} minSize="15%">
+              <Box className={classes.valueResult} c={errors ? 'red' : 'neutral.8'}>
+                {parsedData && JSON.stringify(JSON.parse(parsedData), null, 4)}
+                {errors && errors}
+              </Box>
+            </ResizablePanel>
+          </>
+        )}
+      </ResizablePanelGroup>
     </Box>
   )
 })
