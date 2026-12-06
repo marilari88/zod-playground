@@ -58,7 +58,7 @@ const values = [
     city: "Milan",
     countryCode: "IT",
   },
-  departsAt: new Date("Wed, 01 May 2024 09:00:00 GMT"),
+  departsAt: new Date(),
 }`,
 ]
 
