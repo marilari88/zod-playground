@@ -5,18 +5,11 @@
 }
 
 .main {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
   max-height: 100%;
   overflow: auto;
 }
 
 @media (max-width: 768px) {
-  .main {
-    grid-template-columns: none;
-    grid-template-rows: 1fr 1fr;
-  }
-
   .rightPanel {
     border-top: 1px solid var(--mantine-color-neutral-2);
   }

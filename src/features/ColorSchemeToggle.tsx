@@ -1,7 +1,7 @@
 import {ActionIcon, Tooltip, useComputedColorScheme, useMantineColorScheme} from '@mantine/core'
 import {FiMoon, FiSun} from 'react-icons/fi'
 
-export function ColorSchemeToggle({onToggle}: {onToggle?: (value: 'light' | 'dark') => void}) {
+export function ColorSchemeToggle() {
   const {setColorScheme} = useMantineColorScheme()
 
   const computedColorScheme = useComputedColorScheme('light')
@@ -12,10 +12,7 @@ export function ColorSchemeToggle({onToggle}: {onToggle?: (value: 'light' | 'dar
       <ActionIcon
         color="primary"
         variant="light"
-        onClick={() => {
-          setColorScheme(newColorScheme)
-          onToggle?.(newColorScheme)
-        }}
+        onClick={() => setColorScheme(newColorScheme)}
         size="lg"
         aria-label={`Switch to ${newColorScheme} mode`}
       >
