@@ -17,27 +17,45 @@ export const EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
   renderLineHighlight: 'none',
 }
 
-const schema = `// Configure the locale for error messages (optional)
-// z.config(z.locales.it())
+const schema = `// z.config(z.locales.it()) // Uncomment for Italian errors
 
-const schema = z.object({
-  name: z.string(),
-  birth_year: z.number().optional()
+const place = z.object({
+  city: z.string(),
+  countryCode: z.string().regex(/^[A-Z]{2}$/),
 })
 
-return schema`
-
-const zodMiniSchema = `// Configure the locale for error messages (optional)
-// z.config(z.locales.it())
-
-const schema = z.object({
-  name: z.string(),
-  birth_year: z.optional(z.number())
+const journey = z.object({
+  from: place,
+  to: place,
+  departsAt: z.date(),
+  mode: z.enum(["train", "bus", "car"]).default("train"),
 })
 
-return schema`
+return journey`
 
-const values = ['{name: "John"}']
+const zodMiniSchema = `// z.config(z.locales.it()) // Uncomment for Italian errors
+
+const place = z.object({
+  city: z.string(),
+  countryCode: z.string().check(z.regex(/^[A-Z]{2}$/)),
+})
+
+const journey = z.object({
+  from: place,
+  to: place,
+  departsAt: z.date(),
+  mode: z._default(z.enum(["train", "bus", "car"]), "train"),
+})
+
+return journey`
+
+const values = [
+  `{
+  from: { city: "Rome", countryCode: "IT" },
+  to: { city: "Milan", countryCode: "IT" },
+  departsAt: new Date("2030-05-01T09:00:00Z"),
+}`,
+]
 
 const version = (await zod.getVersions('latest'))[0].version
 

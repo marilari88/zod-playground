@@ -102,21 +102,22 @@ test('switching packages swaps the untouched default schema in both directions',
   const latestZodVersion = (await zod.getVersions('latest'))[0]
 
   const initialSchema = await codeEditors.getSchemaEditorContent()
-  expect(initialSchema).toContain('birth_year:z.number().optional()')
+  expect(initialSchema).toContain('countryCode:z.string().regex(/^[A-Z]{2}$/)')
 
   await page.getByRole('button', {name: `zod v${latestZodVersion.version}`}).click()
   await page.getByText('zod/mini').click()
   await page.getByRole('option', {name: latestZodVersion.version}).click()
 
   const miniSchema = await codeEditors.getSchemaEditorContent()
-  expect(miniSchema).toContain('birth_year:z.optional(z.number())')
+  expect(miniSchema).toContain('countryCode:z.string().check(z.regex(/^[A-Z]{2}$/))')
+  await expect(page.getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
 
   await page.getByRole('button', {name: `zod mini v${latestZodVersion.version}`}).click()
   await page.getByText('zod', {exact: true}).click()
   await page.getByRole('option', {name: latestZodVersion.version}).click()
 
   const restoredSchema = await codeEditors.getSchemaEditorContent()
-  expect(restoredSchema).toContain('birth_year:z.number().optional()')
+  expect(restoredSchema).toBe(initialSchema)
 })
 
 test('switching packages preserves a custom schema', async ({page, codeEditors}) => {
@@ -145,17 +146,13 @@ test('switching packages preserves a custom schema', async ({page, codeEditors})
   await expect(valid).toBeVisible()
 })
 
-test('has default schema', async ({codeEditors}) => {
-  const editorValue = await codeEditors.getSchemaEditorContent()
-
-  // The leading digits "123456789" come from Monaco editor's line number gutter:
-  // the DOM's textContent() includes the line numbers rendered on the left side
-  // of the editor. The default schema has 9 lines (including comments and a
-  // return statement), so Monaco renders numbers from 1 to 9 in the DOM, which
-  // get concatenated to "123456789" after whitespace stripping in getMonacoContent().
-  expect(editorValue).toEqual(
-    '123456789//Configurethelocaleforerrormessages(optional)//z.config(z.locales.it())constschema=z.object({name:z.string(),birth_year:z.number().optional()})returnschema',
-  )
+test('opens with one valid journey and defaults to train travel', async ({page, codeEditors}) => {
+  const schema = await codeEditors.getSchemaEditorContent()
+  expect(schema).toContain('constjourney=z.object({from:place,to:place,')
+  expect(schema).toContain('returnjourney')
+  await expect(page.getByRole('button', {name: 'Add value'})).toHaveCount(1)
+  await expect(page.getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
+  await expect(page.getByText(/"mode":\s*"train"/)).toBeVisible()
 })
 
 test('has invalid marker when an invalid value is in the Value Editor', async ({
@@ -208,6 +205,8 @@ test('reset schema and values clears a shared URL and persists defaults', async 
 
   if (!anotherZodVersion) throw new Error('No another zod version found')
 
+  const defaultSchema = await codeEditors.getSchemaEditorContent()
+  const defaultValue = await codeEditors.getValueEditorsContent()
   await codeEditors.writeSchema({text: 'z.string()'})
   await codeEditors.writeValue({text: '123'})
 
@@ -224,14 +223,14 @@ test('reset schema and values clears a shared URL and persists defaults', async 
 
   await expect(page).not.toHaveURL(/appdata=/)
   await expect(page.getByRole('button', {name: `zod v${latestZodVersion.version}`})).toBeVisible()
-  expect(await codeEditors.getSchemaEditorContent()).toContain('birth_year:z.number().optional()')
-  expect(await codeEditors.getValueEditorsContent()).toContain('{name:"John"}')
+  expect(await codeEditors.getSchemaEditorContent()).toBe(defaultSchema)
+  expect(await codeEditors.getValueEditorsContent()).toBe(defaultValue)
 
   await page.reload()
 
   await expect(page).not.toHaveURL(/appdata=/)
-  expect(await codeEditors.getSchemaEditorContent()).toContain('birth_year:z.number().optional()')
-  expect(await codeEditors.getValueEditorsContent()).toContain('{name:"John"}')
+  expect(await codeEditors.getSchemaEditorContent()).toBe(defaultSchema)
+  expect(await codeEditors.getValueEditorsContent()).toBe(defaultValue)
 })
 
 test('reset schema and values can be undone', async ({page, codeEditors}) => {
