@@ -17,7 +17,7 @@ export const EDITOR_OPTIONS: editor.IStandaloneEditorConstructionOptions = {
   renderLineHighlight: 'none',
 }
 
-const schema = `// z.config(z.locales.it()) // Uncomment for Italian errors
+const schema = `// z.config(z.locales.it()) // uncomment to change language
 
 const place = z.object({
   city: z.string(),
@@ -33,7 +33,7 @@ const journey = z.object({
 
 return journey`
 
-const zodMiniSchema = `// z.config(z.locales.it()) // Uncomment for Italian errors
+const zodMiniSchema = `// z.config(z.locales.it()) // uncomment to change language
 
 const place = z.object({
   city: z.string(),
