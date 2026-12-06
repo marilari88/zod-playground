@@ -16,7 +16,7 @@ export const InferredType = ({defaultCollapsed, ...props}: Props) => {
   const [typeView, setTypeView] = useState<'input' | 'output'>('output')
   const type = types?.[typeView]
   // Capture the initial size so viewport changes do not override the user's choice.
-  const [defaultSize] = useState(() => (defaultCollapsed ? COLLAPSED_HEIGHT : '30%'))
+  const [defaultSize] = useState(() => (defaultCollapsed ? COLLAPSED_HEIGHT : '35%'))
   const [isOpen, setIsOpen] = useState(!defaultCollapsed)
   const panelRef = usePanelRef()
   const titleId = useId()
