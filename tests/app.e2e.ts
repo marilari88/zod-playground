@@ -1,5 +1,6 @@
 import {expect, type Page} from '@playwright/test'
 
+import {DEFAULT_APP_DATA} from '../src/constants'
 import * as zod from '../src/zod'
 import {test} from './fixtures'
 
@@ -147,24 +148,8 @@ test('switching packages preserves a custom schema', async ({page, codeEditors})
 })
 
 test('has default schema', async ({page}) => {
-  const expectedSchema = `// z.config(z.locales.it()) // uncomment to change language
-
-const place = z.object({
-  city: z.string(),
-  countryCode: z.string().regex(/^[A-Z]{2}$/),
-})
-
-const journey = z.object({
-  from: place,
-  to: place,
-  departsAt: z.date(),
-  mode: z.enum(["train", "bus", "car"]).default("train"),
-})
-
-return journey`
-
   const schemaLines = page.getByRole('code').first().locator('.view-line')
-  await expect(schemaLines).toHaveText(expectedSchema.split('\n'))
+  await expect(schemaLines).toHaveText(DEFAULT_APP_DATA.schema.split('\n'))
   await expect(page.getByRole('button', {name: 'Add value'})).toHaveCount(1)
   await expect(page.getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
   await expect(page.getByText(/"mode":\s*"train"/)).toBeVisible()
