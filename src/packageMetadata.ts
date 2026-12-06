@@ -27,17 +27,6 @@ async function getPackageMetadata(packageName: string): Promise<PackageMetadata>
   return newMetadata
 }
 
-export async function getDeclarationTypes({
-  version,
-  packageName,
-}: {
-  version: string
-  packageName: string
-}): Promise<string> {
-  const res = await fetch(`https://cdn.jsdelivr.net/npm/${packageName}@${version}/lib/types.d.ts`)
-  return await res.text()
-}
-
 export async function getPackageVersions({
   packageName,
   tag,
