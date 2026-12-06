@@ -209,7 +209,7 @@ export const Validation = memo(function Validation({
         {isResultOpen && (
           <>
             <ResizableHandle withHandle aria-label={`Resize value ${index + 1} and output`} />
-            <ResizablePanel id={`${panelId}-output`} minSize="15%">
+            <ResizablePanel id={`${panelId}-output`} defaultSize="50%" minSize="15%">
               <Box className={classes.valueResult} c={errors ? 'red' : 'neutral.8'}>
                 {parsedData && JSON.stringify(JSON.parse(parsedData), null, 4)}
                 {errors && errors}
