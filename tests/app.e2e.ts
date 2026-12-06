@@ -146,10 +146,25 @@ test('switching packages preserves a custom schema', async ({page, codeEditors})
   await expect(valid).toBeVisible()
 })
 
-test('opens with one valid journey and defaults to train travel', async ({page, codeEditors}) => {
-  const schema = await codeEditors.getSchemaEditorContent()
-  expect(schema).toContain('constjourney=z.object({from:place,to:place,')
-  expect(schema).toContain('returnjourney')
+test('has default schema', async ({page}) => {
+  const expectedSchema = `// z.config(z.locales.it()) // uncomment to change language
+
+const place = z.object({
+  city: z.string(),
+  countryCode: z.string().regex(/^[A-Z]{2}$/),
+})
+
+const journey = z.object({
+  from: place,
+  to: place,
+  departsAt: z.date(),
+  mode: z.enum(["train", "bus", "car"]).default("train"),
+})
+
+return journey`
+
+  const schemaLines = page.getByRole('code').first().locator('.view-line')
+  await expect(schemaLines).toHaveText(expectedSchema.split('\n'))
   await expect(page.getByRole('button', {name: 'Add value'})).toHaveCount(1)
   await expect(page.getByRole('button', {name: 'Valid', exact: true})).toBeVisible()
   await expect(page.getByText(/"mode":\s*"train"/)).toBeVisible()
