@@ -1,6 +1,6 @@
 import LZString from 'lz-string'
 
-import {DEFAULT_APP_DATA, STORAGE_KEY} from '../constants'
+import {STORAGE_KEY} from '../constants'
 
 export type AppData = {
   schema: string
@@ -9,28 +9,28 @@ export type AppData = {
   isZodMini: boolean
 }
 
-function parseAppData(appData: string): AppData {
+function parseAppData(appData: string, defaultVersion: string): AppData {
   const parsed = JSON.parse(appData)
 
   // backward compatibility
-  if (!parsed.version) parsed.version = DEFAULT_APP_DATA.version
+  if (!parsed.version) parsed.version = defaultVersion
   if (!parsed.isZodMini) parsed.isZodMini = false
 
   return parsed
 }
 
-export function getAppDataFromLocalStorage(): AppData | null {
+export function getAppDataFromLocalStorage(defaultVersion: string): AppData | null {
   const appData = localStorage.getItem(STORAGE_KEY)
-  return appData ? parseAppData(appData) : null
+  return appData ? parseAppData(appData, defaultVersion) : null
 }
 
-export function getAppDataFromSearchParams(): AppData | null {
+export function getAppDataFromSearchParams(defaultVersion: string): AppData | null {
   const urlParams = new URLSearchParams(window.location.search)
   const compressedAppData = urlParams.get('appdata')
 
   if (compressedAppData) {
     const appData = LZString.decompressFromEncodedURIComponent(compressedAppData)
-    return parseAppData(appData)
+    return parseAppData(appData, defaultVersion)
   }
 
   return null
