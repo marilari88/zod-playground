@@ -31,7 +31,7 @@ Any kind of contribution is welcome.
 
 ### Run locally
 
-To get started with Zod Playground development, you will need to have node.js and npm installed.
+To work on Zod Playground locally, install Node.js 24 or newer and npm.
 
 ```sh
 git clone https://github.com/marilari88/zod-playground.git
@@ -43,11 +43,11 @@ npm run dev # Start the development server
 
 ### Test
 
-Zod playground uses Playwright to run E2E tests.
-To run tests locally, execute the following commands:
+The full test suite runs unit tests, performance tests, and Playwright end-to-end tests.
+Install Playwright's browsers and system dependencies before the first run:
 
 ```sh
-npm test:install
+npm run test:install
 npm test
 ```
 
