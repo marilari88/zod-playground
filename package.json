@@ -1,7 +1,7 @@
 {
   "name": "zod-playground",
   "private": true,
-  "version": "1.4.7",
+  "version": "1.4.8",
   "type": "module",
   "engines": {
     "node": ">=24.0.0"
