@@ -7,6 +7,20 @@ async function waitForInitialInference(panel: Locator) {
   await expect(panel).toContainText('departsAt: Date;', {timeout: 15_000})
 }
 
+test('shows the resolved z.infer type on hover in the schema editor', async ({
+  page,
+  codeEditors,
+}) => {
+  await waitForInitialInference(page.getByRole('region', {name: 'Inferred type', exact: true}))
+  await codeEditors.writeSchema({
+    text: 'const schema = z.object({foo: z.string()})\ntype Payload = z.infer<typeof schema>\nreturn schema',
+  })
+
+  const editor = page.getByRole('code').first()
+  await editor.getByText('Payload', {exact: true}).hover()
+  await expect(page.getByRole('tooltip')).toContainText(/type Payload = \{\s*foo: string;\s*\}/)
+})
+
 test('switches between input and output types', async ({page, codeEditors}) => {
   const panel = page.getByRole('region', {name: 'Inferred type', exact: true})
   const preview = panel.locator('pre')

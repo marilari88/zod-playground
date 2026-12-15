@@ -64,12 +64,12 @@ export function setMonacoGlobalDeclarationTypes({
   packageName: string
   path?: string
 }) {
+  // A namespace alias exposes both schema builders and types such as z.infer.
   const ambient = `
+  import * as Zod from "${packageName}${path}";
   declare global {
-    const z: typeof import("${packageName}${path}").z;
+    export import z = Zod;
   }
-
-  export {};
   `
   monaco.typescript.typescriptDefaults.addExtraLib(
     ambient,
